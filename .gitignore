@@ -1,0 +1,32 @@
+
+# Vagrant
+.vagrant/
+
+# SSH private keys
+*.pem
+*.key
+*_rsa
+*_ed25519
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+vault-password-file
+
+# Ansible
+*.retry
+inventory/hosts.ini
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
