@@ -1,0 +1,21 @@
+---
+- name: Deploy Swarm service
+  hosts: managers
+  become: true
+  tasks:
+    - name: Check whether service already exists
+      ansible.builtin.command:
+        cmd: "docker service inspect {{ swarm_service_name }}"
+      register: service_check
+      changed_when: false
+      failed_when: false
+
+    - name: Create service when missing
+      ansible.builtin.command:
+        cmd: >-
+          docker service create
+          --name {{ swarm_service_name }}
+          --replicas {{ swarm_replicas }}
+          --publish published={{ swarm_published_port }},target={{ swarm_container_port }}
+          {{ swarm_image }}
+      when: service_check.rc != 0

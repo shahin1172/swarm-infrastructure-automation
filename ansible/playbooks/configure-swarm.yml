@@ -1,0 +1,40 @@
+---
+- name: Initialize Swarm Manager
+  hosts: managers
+  become: true
+  tasks:
+    - name: Check whether Manager is already in Swarm
+      ansible.builtin.shell: docker info | grep -q 'Swarm: active'
+      register: manager_swarm_status
+      changed_when: false
+      failed_when: false
+
+    - name: Initialize Swarm
+      ansible.builtin.command:
+        cmd: "docker swarm init --advertise-addr {{ manager_ip }}"
+      when: manager_swarm_status.rc != 0
+
+    - name: Get Worker join token
+      ansible.builtin.command:
+        cmd: docker swarm join-token -q worker
+      register: worker_token
+      changed_when: false
+
+    - name: Save Worker token
+      ansible.builtin.set_fact:
+        swarm_worker_token: "{{ worker_token.stdout }}"
+
+- name: Join Worker to Swarm
+  hosts: workers
+  become: true
+  tasks:
+    - name: Check whether Worker is already in Swarm
+      ansible.builtin.shell: docker info | grep -q 'Swarm: active'
+      register: worker_swarm_status
+      changed_when: false
+      failed_when: false
+
+    - name: Join Worker
+      ansible.builtin.command:
+        cmd: "docker swarm join --token {{ hostvars[groups['managers'][0]].swarm_worker_token }} {{ manager_ip }}:2377"
+      when: worker_swarm_status.rc != 0

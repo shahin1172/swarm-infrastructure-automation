@@ -1,0 +1,8 @@
+manager_ip: "192.168.56.10"
+worker_ip: "192.168.56.11"
+
+swarm_service_name: "web"
+swarm_image: "nginx:alpine"
+swarm_replicas: 3
+swarm_published_port: 8088
+swarm_container_port: 80
